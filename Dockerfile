@@ -1,10 +1,11 @@
-from flask import Flask
+FROM python:3.11-slim
 
-app = Flask(__name__)
+WORKDIR /app
 
-@app.route('/')
-def home():
-    return "Hello! Flask Docker App is Running."
+RUN pip install flask
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000)
+COPY app.py .
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
