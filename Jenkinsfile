@@ -1,10 +1,11 @@
+```groovy
 pipeline {
     agent any
 
     environment {
         REGISTRY = "localhost:5000"
         IMAGE_NAME = "student-demo-app"
-        DOCKER = "C:\\Users\\shivu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+        DOCKER = "C:\\Users\\Rohith\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
     }
 
     stages {
@@ -23,14 +24,20 @@ pipeline {
 
         stage('3. Build & Tag Docker Image') {
             steps {
+                echo "Checking Docker..."
                 bat '"%DOCKER%" --version'
+
+                echo "Building Docker image..."
                 bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
+                echo "Pushing versioned image..."
                 bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
+
+                echo "Pushing latest image..."
                 bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
             }
         }
@@ -45,3 +52,4 @@ pipeline {
         }
     }
 }
+```
