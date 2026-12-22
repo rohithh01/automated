@@ -1,14 +1,47 @@
 pipeline {
     agent any
 
+    environment {
+        REGISTRY = "localhost:5000"
+        IMAGE_NAME = "student-demo-app"
+        DOCKER = "C:\\Users\\shivu\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe"
+    }
+
     stages {
-        stage('Check Docker') {
+        stage('1. Checkout Code') {
             steps {
-                echo "Checking Docker installation..."
-                bat 'where docker'
-                bat 'docker --version'
-                bat 'docker info'
+                checkout scm
             }
+        }
+
+        stage('2. Application Build & Test') {
+            steps {
+                echo "Verifying Python syntax..."
+                bat 'python -m py_compile app.py'
+            }
+        }
+
+        stage('3. Build & Tag Docker Image') {
+            steps {
+                bat '"%DOCKER%" --version'
+                bat '"%DOCKER%" build -t %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER% -t %REGISTRY%/%IMAGE_NAME%:latest .'
+            }
+        }
+
+        stage('4. Push Image to Registry') {
+            steps {
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:%BUILD_NUMBER%'
+                bat '"%DOCKER%" push %REGISTRY%/%IMAGE_NAME%:latest'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo "Pipeline succeeded! Image pushed successfully."
+        }
+        failure {
+            echo "Pipeline failed. Check Console Output."
         }
     }
 }
